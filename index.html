@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page de Connexion - Dix Phases de Sécurité</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome pour les icônes (flèches) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Configuration de la police Inter -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC; 
+            color: #111827;
+        }
+        .strict-card {
+            box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.15);
+            border: 1px solid #E5E7EB;
+            background-color: white;
+        }
+        .form-input {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-width: 1px;
+            border-color: #D1D5DB;
+            border-radius: 0.75rem; 
+        }
+        .form-input:focus {
+            border-color: #1F2937; 
+            box-shadow: 0 0 0 3px rgba(31, 41, 55, 0.1);
+            outline: none;
+        }
+        .strict-button {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: #111827; 
+            color: white;
+            border-radius: 9999px; 
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .strict-button:hover {
+            background-color: #000000;
+            transform: translateY(-1px); 
+            box-shadow: 0 8px 15px -5px rgba(0, 0, 0, 0.2);
+        }
+        .strict-button:active {
+            transform: scale(0.99) translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+            transform: translate3d(0, 0, 0);
+            perspective: 1000px;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(+2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(+4px, 0, 0); }
+        }
+
+        .collapsible-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease-in-out;
+            opacity: 0;
+            padding-bottom: 0;
+        }
+        .collapsible-content.expanded {
+            max-height: 2000px; 
+            opacity: 1;
+            padding-bottom: 1.5rem; 
+        }
+        .toggle-button-icon {
+            transition: transform 0.3s ease-in-out;
+        }
+        .toggle-button-icon.expanded {
+            transform: rotate(180deg);
+        }
+        
+        #phase-container {
+            min-height: 150px; 
+            transition: min-height 0.3s ease-in-out;
+        }
+        .phase-requirements {
+            display: none;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <!-- Carte de Connexion (Minimaliste et Multi-Factorielle) -->
+    <div id="login-card" class="w-full max-w-lg p-8 md:p-12 rounded-3xl strict-card">
+        <header class="text-center mb-10">
+            <svg class="mx-auto h-12 w-12 text-gray-800" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2Z" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M12 16V12" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M12 8H12.01" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h1 class="text-3xl font-extrabold text-gray-900 mt-4 tracking-tight">Challenge : Authentification Dix Phases</h1>
+            <p id="current-phase-text" class="text-gray-500 font-bold text-sm mt-3 transition duration-300">PHASE I : VÉRIFICATION DES CRÉDENTIELS MATRICULES</p>
+        </header>
+
+        <form id="login-form" class="space-y-6">
+            
+            <!-- Conteneur des Phases -->
+            <div id="phase-container">
+
+                <!-- PHASE I - Identifiant Matricule / Jeton -->
+                <div id="phase-1-fields" class="space-y-4">
+                    <div class="form-group relative">
+                        <label for="uniqueId" class="block text-sm font-semibold text-gray-700">Identification Matricule (5 Critères)</label>
+                        <input type="text" id="uniqueId" required placeholder="Entrez une valeur conforme à la stricte"
+                            class="input-field form-input mt-1 block w-full px-4 py-3 shadow-sm sm:text-base">
+                        <span id="p1-id-success" class="absolute right-4 top-1/2 mt-2 transform -translate-y-1/2 text-green-600 font-bold opacity-0 transition-opacity duration-300">Validé</span>
+                    </div>
+
+                    <div class="form-group relative">
+                        <label for="password" class="block text-sm font-semibold text-gray-700">Jeton Cryptographique (8 Critères)</label>
+                        <input type="password" id="password" required placeholder="Entrez un jeton qui respecte les 8 règles"
+                            class="input-field form-input mt-1 block w-full px-4 py-3 shadow-sm sm:text-base">
+                         <span id="p1-pass-success" class="absolute right-4 top-1/2 mt-2 transform -translate-y-1/2 text-green-600 font-bold opacity-0 transition-opacity duration-300">Validé</span>
+                    </div>
+                </div>
+                
+                <!-- PHASE II - PIN (Masquée) -->
+                <div id="phase-2-fields" class="form-group hidden pt-6 border-t border-gray-200 w-full">
+                    <label for="deviceId" class="block text-sm font-semibold text-gray-700">Code PIN de Sécurité (8 Critères)</label>
+                    <input type="password" id="deviceId" placeholder="Entrez un PIN de 6 chiffres conforme à la stricte"
+                        class="input-field form-input mt-1 block w-full px-4 py-3 border-gray-900 shadow-inner sm:text-base text-center tracking-widest" maxlength="6">
+                    <span id="p2-success" class="absolute right-4 top-1/2 mt-2 transform -translate-y-1/2 text-green-600 font-bold opacity-0 transition-opacity duration-300">Validé</span>
+                </div>
+
+                <!-- PHASE III - MFA (Masquée) -->
+                <div id="phase-3-fields" class="form-group hidden pt-6 border-t border-gray-200 w-full">
+                    <label for="mfaCode" class="block text-sm font-semibold text-gray-700">Jeton TOTP à Usage Unique (8 Critères)</label>
+                    <input type="text" id="mfaCode" placeholder="Entrez un code TOTP de 6 chiffres conforme à la stricte"
+                        class="input-field form-input mt-1 block w-full px-4 py-3 border-gray-900 shadow-inner sm:text-base text-center tracking-widest font-mono font-bold"
+                        maxlength="6">
+                     <span id="p3-success" class="absolute right-4 top-1/2 mt-2 transform -translate-y-1/2 text-green-600 font-bold opacity-0 transition-opacity duration-300">Validé</span>
+                </div>
+                
+                <!-- PHASE IV - Clé de Transaction (Masquée) -->
+                <div id="phase-4-fields" class="form-group hidden pt-6 border-t border-gray-200 w-full">
+                    <label for="transactionKey" class="block text-sm font-semibold text-gray-700">Clé de Transaction Alphanumérique (8 Critères)</label>
+                    <input type="text" id="transactionKey" placeholder="Entrez une clé de 12 caractères conforme à la stricte"
+                        class="input-field form-input mt-1 block w-full px-4 py-3 border-gray-900 shadow-inner sm:text-base text-center tracking-widest font-mono font-bold"
+                        maxlength="12">
+                     <span id="p4-success" class="absolute right-4 top-1/2 mt-2 transform -translate-y-1/2 text-green-600 font-bold opacity-0 transition-opacity duration-300">Validé</span>
+                </div>
+                
+                <!-- PHASE V - Phrase Secrète (Masquée) -->
+                <div id="phase-5-fields" class="form-group hidden pt-6 border-t border-gray-200 w-full">
+                    <label for="secretPhrase" class="block text-sm font-semibold text-gray-700">Phrase Secrète du Compte (8 Critères)</label>
+                    <input type="text" id="secretPhrase" placeholder="Entrez une phrase entre 20 et 40 caractères"
+                        class="input-field form-input mt-1 block w-full px-4 py-3 border-gray-900 shadow-inner sm:text-base text-center">
+                     <span id="p5-success" class="absolute right-4 top-1/2 mt-2 transform -translate-y-1/2 text-green-600 font-bold opacity-0 transition-opacity duration-300">Validé</span>
+                </div>
+                
+                <!-- PHASE VI - Code Temporel Sécurisé (Masquée) -->
+                <div id="phase-6-fields" class="form-group hidden pt-6 border-t border-gray-200 w-full">
+                    <label for="temporalCode" class="block text-sm font-semibold text-gray-700">Code Temporel Sécurisé (CTS) (8 Critères)</label>
+                    <input type="text" id="temporalCode" placeholder="Entrez un code de 8 chiffres conforme à la stricte"
+                        class="input-field form-input mt-1 block w-full px-4 py-3 border-gray-900 shadow-inner sm:text-base text-center tracking-widest font-mono font-bold"
+                        maxlength="8">
+                     <span id="p6-success" class="absolute right-4 top-1/2 mt-2 transform -translate-y-1/2 text-green-600 font-bold opacity-0 transition-opacity duration-300">Validé</span>
+                </div>
+                
+                <!-- NOUVELLE PHASE VII - Consentement Réglementaire -->
+                <div id="phase-7-fields" class="form-group hidden pt-6 border-t border-gray-200 w-full space-y-4">
+                    <div class="flex items-start">
+                        <input type="checkbox" id="tAndC" class="mt-1 h-5 w-5 rounded text-gray-900 border-gray-300 focus:ring-gray-800">
+                        <label for="tAndC" class="ml-3 block text-sm font-semibold text-gray-700">J'ai lu et j'accepte les termes et conditions d'accès (Obligatoire).</label>
+                        <span id="p7-success-check" class="ml-auto text-green-600 font-bold opacity-0 transition-opacity duration-300">Validé</span>
+                    </div>
+                    <div class="relative">
+                        <label for="acknowledgement" class="block text-sm font-semibold text-gray-700">Accusé de Réception (10-50 caractères, doit contenir "Accepte")</label>
+                        <input type="text" id="acknowledgement" placeholder="Entrez un message d'acceptation"
+                            class="input-field form-input mt-1 block w-full px-4 py-3 border-gray-900 shadow-inner sm:text-base">
+                        <span id="p7-success-text" class="absolute right-4 top-1/2 mt-2 transform -translate-y-1/2 text-green-600 font-bold opacity-0 transition-opacity duration-300">Validé</span>
+                    </div>
+                </div>
+                
+                <!-- NOUVELLE PHASE VIII - Vérification Démographique (Critères retirés de l'affichage) -->
+                <div id="phase-8-fields" class="form-group hidden pt-6 border-t border-gray-200 w-full space-y-4">
+                    <div class="relative">
+                        <label for="userAge" class="block text-sm font-semibold text-gray-700">Votre Âge</label>
+                        <input type="number" id="userAge" placeholder="Entrez votre âge"
+                            class="input-field form-input mt-1 block w-full px-4 py-3 border-gray-900 shadow-inner sm:text-base text-center">
+                        <span id="p8-success-age" class="absolute right-4 top-1/2 mt-2 transform -translate-y-1/2 text-green-600 font-bold opacity-0 transition-opacity duration-300">Validé</span>
+                    </div>
+                     <div class="relative">
+                        <label for="userCountry" class="block text-sm font-semibold text-gray-700">Votre Pays de Résidence</label>
+                        <input type="text" id="userCountry" placeholder="Entrez votre pays"
+                            class="input-field form-input mt-1 block w-full px-4 py-3 border-gray-900 shadow-inner sm:text-base">
+                        <span id="p8-success-country" class="absolute right-4 top-1/2 mt-2 transform -translate-y-1/2 text-green-600 font-bold opacity-0 transition-opacity duration-300">Validé</span>
+                    </div>
+                </div>
+                
+                <!-- NOUVELLE PHASE IX - Question de Sécurité de Niveau Zéro -->
+                <div id="phase-9-fields" class="form-group hidden pt-6 border-t border-gray-200 w-full space-y-4 relative">
+                    <p class="text-sm font-medium text-gray-500">
+                        Répondez avec un mot unique qui est un **PALINDROME** de **5 ou 7 lettres** (Ex: 'radar', 'ressasser').
+                    </p>
+                    <label for="zeroSecurityAnswer" class="block text-sm font-semibold text-gray-700">Mot Palindrome</label>
+                    <input type="text" id="zeroSecurityAnswer" placeholder="Entrez votre réponse palindrome"
+                        class="input-field form-input mt-1 block w-full px-4 py-3 border-gray-900 shadow-inner sm:text-base text-center font-bold">
+                     <span id="p9-success" class="absolute right-4 top-1/2 mt-4 transform -translate-y-1/2 text-green-600 font-bold opacity-0 transition-opacity duration-300">Validé</span>
+                </div>
+                
+                <!-- NOUVELLE PHASE X - Confirmation de Capacité Humaine -->
+                <div id="phase-10-fields" class="form-group hidden pt-6 border-t border-gray-200 w-full space-y-4 relative">
+                    <p id="math-challenge" class="text-base font-extrabold text-gray-800 bg-gray-100 p-3 rounded-lg text-center">
+                        Chargement du défi...
+                    </p>
+                    <label for="mathAnswer" class="block text-sm font-semibold text-gray-700">Résultat numérique du calcul (Critère unique)</label>
+                    <input type="number" id="mathAnswer" placeholder="Entrez la réponse ici"
+                        class="input-field form-input mt-1 block w-full px-4 py-3 border-gray-900 shadow-inner sm:text-base text-center font-mono">
+                     <span id="p10-success" class="absolute right-4 top-1/2 mt-4 transform -translate-y-1/2 text-green-600 font-bold opacity-0 transition-opacity duration-300">Validé</span>
+                </div>
+            </div>
+
+            <!-- Toggle pour la Politique de Jeton (en bas) -->
+            <div class="text-center pt-2">
+                <button type="button" id="policy-toggle" class="text-sm font-bold text-gray-600 hover:text-gray-800 transition-colors flex items-center justify-center mx-auto">
+                    Politiques de Stricte Détaillées
+                    <i id="policy-icon" class="fas fa-chevron-down ml-2 text-xs toggle-button-icon"></i>
+                </button>
+            </div>
+
+            <!-- Section Politique de Jeton (Masquée) -->
+            <div id="policy-options-container" class="collapsible-content">
+                <div class="pt-4 border-t border-gray-200 mt-4 p-5 bg-gray-50 rounded-xl info-policy-card">
+                    <h4 class="text-base font-extrabold text-gray-800 mb-3 border-b pb-2">Critères de Stricte Actuels</h4>
+                    
+                    <!-- EXIGENCES PHASE I -->
+                    <div id="req-phase-1" class="phase-requirements">
+                        <h5 class="font-bold text-gray-700 mt-4 mb-2 text-sm">Phase I : Identification Matricule (5 Critères)</h5>
+                        <ul class="list-none space-y-2 text-xs text-gray-700 ml-2">
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">1.</span> Longueur entre **6 et 16 caractères**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">2.</span> Doit commencer par une **lettre Majuscule**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">3.</span> Contenir au moins **deux chiffres (0-9)**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">4.</span> Ne doit **pas** contenir de caractères spéciaux.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">5.</span> Ne doit **pas** être purement numérique.</li>
+                        </ul>
+                        <h5 class="font-bold text-gray-700 mt-4 mb-2 text-sm">Phase I : Jeton Cryptographique (8 Critères)</h5>
+                        <ul class="list-none space-y-2 text-xs text-gray-700 ml-2">
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">1.</span> Longueur minimale de **18 caractères**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">2.</span> Contenir au moins **deux majuscules différentes**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">3.</span> Contenir au moins **deux minuscules différentes**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">4.</span> Contenir au moins **trois chiffres différents**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">5.</span> Contenir au moins **deux caractères spéciaux différents** parmi `!@#$%^&*()_+=-`.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">6.</span> Ne pas contenir de séquence de **trois lettres/chiffres consécutifs** (Ex: `abc`, `123`).</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">7.</span> Ne pas contenir **trois caractères identiques consécutifs** (Ex: `aaa`, `###`).</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">8.</span> Ne pas contenir les mots-clés interdits (`admin`, `password`, `123456`) en minuscules.</li>
+                        </ul>
+                    </div>
+
+                    <!-- EXIGENCES PHASE II -->
+                    <div id="req-phase-2" class="phase-requirements">
+                        <h5 class="font-bold text-gray-700 mt-4 mb-2 text-sm">Phase II : Code PIN/Dispositif (8 Critères)</h5>
+                        <ul class="list-none space-y-2 text-xs text-gray-700 ml-2">
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">1.</span> Longueur stricte de **6 chiffres**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">2.</span> Ne doit **pas** contenir de séquence numérique de 3 chiffres (ex: `567`).</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">3.</span> La somme des chiffres doit être **supérieure à 20**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">4.</span> Ne doit **pas** utiliser l'année ou le mois en cours (ex: `2025`, `10`). *Ignoré en mode stricte pur.*</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">5.</span> Doit contenir au moins **4 chiffres uniques**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">6.</span> Ne doit **pas** contenir de chiffres répétés plus de deux fois (ex: `111xxx`).</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">7.</span> Ne doit **pas** être composé de seulement des nombres pairs ou impairs.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">8.</span> Le produit des chiffres doit être **supérieur à 50**.</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- EXIGENCES PHASE III -->
+                    <div id="req-phase-3" class="phase-requirements">
+                         <h5 class="font-bold text-gray-700 mt-4 mb-2 text-sm">Phase III : Jeton TOTP (8 Critères)</h5>
+                        <ul class="list-none space-y-2 text-xs text-gray-700 ml-2">
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">1.</span> Jeton numérique de **6 chiffres**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">2.</span> Ne doit **pas** être une répétition simple des deux derniers chiffres (ex: `12XX12`).</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">3.</span> Ne doit **pas** être en ordre croissant ou décroissant (ex: `123456`, `654321`).</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">4.</span> Le premier chiffre doit être **différent** du dernier chiffre.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">5.</span> Contenir un chiffre dans l'intervalle **1-3**, un dans **4-6**, et un dans **7-9**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">6.</span> Ne doit **pas** contenir le chiffre `0` plus d'une fois.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">7.</span> La somme des trois premiers chiffres doit être **différente** de la somme des trois derniers.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">8.</span> Ne doit **pas** contenir plus de quatre chiffres pairs ou impairs.</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- EXIGENCES PHASE IV -->
+                    <div id="req-phase-4" class="phase-requirements">
+                         <h5 class="font-bold text-gray-700 mt-4 mb-2 text-sm">Phase IV : Clé de Transaction Alphanumérique (8 Critères)</h5>
+                        <ul class="list-none space-y-2 text-xs text-gray-700 ml-2">
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">1.</span> Longueur stricte de **12 caractères**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">2.</span> Contenir au moins **3 lettres majuscules**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">3.</span> Contenir au moins **3 lettres minuscules**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">4.</span> Contenir au moins **3 chiffres différents**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">5.</span> La somme des chiffres doit être **paire**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">6.</span> Contenir au moins **un caractère spécial** parmi `[]{}()`.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">7.</span> Ne doit **pas** contenir la lettre `e` (en minuscule ou majuscule).</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">8.</span> Doit commencer par une **majuscule** et finir par un **chiffre**.</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- EXIGENCES PHASE V -->
+                    <div id="req-phase-5" class="phase-requirements">
+                         <h5 class="font-bold text-gray-700 mt-4 mb-2 text-sm">Phase V : Phrase Secrète du Compte (8 Critères)</h5>
+                        <ul class="list-none space-y-2 text-xs text-gray-700 ml-2">
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">1.</span> Longueur totale entre **20 et 40 caractères**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">2.</span> Doit contenir au moins **4 mots**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">3.</span> Doit commencer et finir par le **même mot** (non sensible à la casse).</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">4.</span> Contenir au moins **une ponctuation** (.,!?;).</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">5.</span> La phrase doit contenir le mot `protocole` (non sensible à la casse).</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">6.</span> Ne doit contenir **aucun chiffre**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">7.</span> Ne doit pas contenir plus de **trois espaces consécutifs**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">8.</span> Doit contenir au moins **deux lettres majuscules** non consécutives.</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- EXIGENCES PHASE VI -->
+                    <div id="req-phase-6" class="phase-requirements">
+                         <h5 class="font-bold text-gray-700 mt-4 mb-2 text-sm">Phase VI : Code Temporel Sécurisé (CTS) (8 Critères)</h5>
+                        <ul class="list-none space-y-2 text-xs text-gray-700 ml-2">
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">1.</span> Longueur stricte de **8 chiffres**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">2.</span> La somme des chiffres est **divisible par 7**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">3.</span> Contenir au moins **2 zéros (0)**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">4.</span> Les deux chiffres du milieu (4e et 5e) doivent être **identiques**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">5.</span> Contenir au moins **5 chiffres uniques**.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">6.</span> Ne doit **pas** contenir de bloc de chiffres en miroir (ex: `1221`, `5445`).</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">7.</span> Ne doit **pas** contenir de triple répétition consécutive (ex: `333`).</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">8.</span> Le produit des 4 premiers chiffres doit être **différent** du produit des 4 derniers.</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- NOUVELLES EXIGENCES PHASE VII -->
+                    <div id="req-phase-7" class="phase-requirements">
+                        <h5 class="font-bold text-gray-700 mt-4 mb-2 text-sm">Phase VII : Consentement Réglementaire (2 Critères)</h5>
+                        <ul class="list-none space-y-2 text-xs text-gray-700 ml-2">
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">1.</span> La case **"Termes et Conditions"** doit être cochée.</li>
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">2.</span> L'accusé de réception doit contenir le mot `Accepte` (non sensible à la casse) et avoir une longueur entre **10 et 50 caractères**.</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- NOUVELLES EXIGENCES PHASE VIII (Critères retirés comme demandé) -->
+                    <div id="req-phase-8" class="phase-requirements">
+                         <h5 class="font-bold text-gray-700 mt-4 mb-2 text-sm">Phase VIII : Vérification Démographique</h5>
+                        <ul class="list-none space-y-2 text-xs text-gray-700 ml-2">
+                             <li class="text-gray-500 italic">Aucune exigence ou critère spécifique n'est affiché pour cette phase.</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- NOUVELLES EXIGENCES PHASE IX -->
+                    <div id="req-phase-9" class="phase-requirements">
+                         <h5 class="font-bold text-gray-700 mt-4 mb-2 text-sm">Phase IX : Question de Sécurité Zéro (1 Critère)</h5>
+                        <ul class="list-none space-y-2 text-xs text-gray-700 ml-2">
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">1.</span> La réponse doit être un **mot unique** (pas de chiffres ou espaces) qui est un **PALINDROME** de **5 ou 7 lettres** (Ex: `kayak`, `ressasser`).</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- NOUVELLES EXIGENCES PHASE X -->
+                    <div id="req-phase-10" class="phase-requirements">
+                         <h5 class="font-bold text-gray-700 mt-4 mb-2 text-sm">Phase X : Confirmation de Capacité Humaine (1 Critère)</h5>
+                        <ul class="list-none space-y-2 text-xs text-gray-700 ml-2">
+                            <li class="flex items-start"><span class="text-gray-500 font-extrabold mr-2">1.</span> La réponse doit être le **résultat numérique exact** du calcul affiché dans le défi (basé sur la date du jour).</li>
+                        </ul>
+                    </div>
+                    
+                </div>
+            </div>
+
+            <!-- Bouton d'Action (Dynamique) -->
+            <div>
+                <button type="submit" id="submit-button"
+                        class="strict-button w-full flex justify-center py-3 px-4 shadow-xl focus:outline-none focus:ring-4 focus:ring-gray-400 focus:ring-offset-2 text-sm">
+                    PASSER À LA PHASE II (Vérification du Contexte)
+                </button>
+            </div>
+
+            <!-- Messages de statut (Animés et frappants) -->
+            <div id="status-message" class="mt-4 p-4 rounded-xl text-center hidden font-bold border opacity-0 transition duration-300" role="alert"></div>
+
+            <!-- Options de gestion des accès (Rouge pour l'urgence) -->
+            <div class="text-center pt-2">
+                <button type="button" id="access-issue-toggle" class="text-sm font-semibold text-red-600 hover:text-red-800 transition-colors flex items-center justify-center mx-auto">
+                    DÉCLENCHER LE PROTOCOLE D'URGENCE (PU-RA)
+                    <i id="recovery-icon" class="fas fa-chevron-down ml-2 text-xs toggle-button-icon"></i>
+                </button>
+            </div>
+
+            <!-- Section pour l'option de récupération (avec transition douce) -->
+            <div id="recovery-options-container" class="collapsible-content">
+                <div id="recovery-options" class="pt-6 border-t border-gray-200 mt-4 space-y-4 text-center">
+                    <p class="text-sm text-gray-700 font-medium">Le PU-RA nécessite la confirmation d'un administrateur système.</p>
+                    <button type="button" class="w-full text-sm py-3 px-4 rounded-full border border-red-600 text-white bg-red-600 hover:bg-red-700 transition font-bold shadow-md">
+                        DEMANDER UNE RÉINITIALISATION PAR L'ADMINISTRATEUR
+                    </button>
+                </div>
+            </div>
+        </form>
+
+        <!-- Mentions légales formelles -->
+        <footer class="mt-12 text-center text-xs text-gray-400 border-t pt-4">
+            <p>Ce challenge teste uniquement la validité de la stricte des entrées.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Définition des éléments DOM
+        const form = document.getElementById('login-form');
+        const submitButton = document.getElementById('submit-button');
+        const statusMessage = document.getElementById('status-message');
+        
+        // Phase I
+        const uniqueIdInput = document.getElementById('uniqueId');
+        const passwordInput = document.getElementById('password');
+        
+        // Phase II-VI
+        const deviceIdInput = document.getElementById('deviceId');
+        const mfaCodeInput = document.getElementById('mfaCode');
+        const transactionKeyInput = document.getElementById('transactionKey');
+        const secretPhraseInput = document.getElementById('secretPhrase');
+        const temporalCodeInput = document.getElementById('temporalCode');
+
+        // Phase VII (Nouvelle)
+        const tAndCInput = document.getElementById('tAndC');
+        const acknowledgementInput = document.getElementById('acknowledgement');
+
+        // Phase VIII (Nouvelle)
+        const userAgeInput = document.getElementById('userAge');
+        const userCountryInput = document.getElementById('userCountry');
+        
+        // Phase IX (Nouvelle)
+        const zeroSecurityAnswerInput = document.getElementById('zeroSecurityAnswer');
+
+        // Phase X (Nouvelle)
+        const mathChallengeText = document.getElementById('math-challenge');
+        const mathAnswerInput = document.getElementById('mathAnswer');
+
+
+        // Conteneurs de phases
+        const phase1Fields = document.getElementById('phase-1-fields');
+        const phase2Fields = document.getElementById('phase-2-fields');
+        const phase3Fields = document.getElementById('phase-3-fields');
+        const phase4Fields = document.getElementById('phase-4-fields');
+        const phase5Fields = document.getElementById('phase-5-fields');
+        const phase6Fields = document.getElementById('phase-6-fields');
+        const phase7Fields = document.getElementById('phase-7-fields'); 
+        const phase8Fields = document.getElementById('phase-8-fields'); 
+        const phase9Fields = document.getElementById('phase-9-fields'); 
+        const phase10Fields = document.getElementById('phase-10-fields'); 
+
+        const currentPhaseText = document.getElementById('current-phase-text');
+        const recoveryOptionsContainer = document.getElementById('recovery-options-container');
+        const accessIssueToggle = document.getElementById('access-issue-toggle');
+        const policyOptionsContainer = document.getElementById('policy-options-container'); 
+        const policyToggle = document.getElementById('policy-toggle'); 
+        
+        // Marqueurs de succès
+        const p1IdSuccess = document.getElementById('p1-id-success');
+        const p1PassSuccess = document.getElementById('p1-pass-success');
+        const p2Success = document.getElementById('p2-success');
+        const p3Success = document.getElementById('p3-success');
+        const p4Success = document.getElementById('p4-success');
+        const p5Success = document.getElementById('p5-success');
+        const p6Success = document.getElementById('p6-success');
+        const p7SuccessCheck = document.getElementById('p7-success-check'); 
+        const p7SuccessText = document.getElementById('p7-success-text'); 
+        const p8SuccessAge = document.getElementById('p8-success-age'); 
+        const p8SuccessCountry = document.getElementById('p8-success-country'); 
+        const p9Success = document.getElementById('p9-success'); 
+        const p10Success = document.getElementById('p10-success'); 
+
+
+        const policyIcon = document.getElementById('policy-icon');
+        const recoveryIcon = document.getElementById('recovery-icon');
+        
+        // Éléments pour la gestion des exigences
+        const reqPhase1 = document.getElementById('req-phase-1');
+        const reqPhase2 = document.getElementById('req-phase-2');
+        const reqPhase3 = document.getElementById('req-phase-3');
+        const reqPhase4 = document.getElementById('req-phase-4');
+        const reqPhase5 = document.getElementById('req-phase-5');
+        const reqPhase6 = document.getElementById('req-phase-6');
+        const reqPhase7 = document.getElementById('req-phase-7'); 
+        const reqPhase8 = document.getElementById('req-phase-8'); 
+        const reqPhase9 = document.getElementById('req-phase-9'); 
+        const reqPhase10 = document.getElementById('req-phase-10'); 
+
+
+        let currentPhase = 1;
+        let failCount = 0; 
+        
+        // ** ADMIN OVERRIDE CODE **
+        const ADMIN_OVERRIDE_CODE = "Admin67";
+        let isAdminOverrideEnabled = false; 
+        
+        // Calcul du résultat de la Phase X (Défi mathématique)
+        const TODAY = new Date();
+        const DAY_OF_MONTH = TODAY.getDate();
+        const MATH_CHALLENGE_RESULT = (DAY_OF_MONTH + 1) * 3;
+        
+        // =========================================================
+        // Constantes de Stricte (Générales)
+        // =========================================================
+
+        const MIN_PASSWORD_LENGTH = 18;
+        const SPECIAL_CHARS = '!@#$%^&*()_+=-';
+        const SEQUENCE_REGEX = /(012|123|234|345|456|567|678|789|987|876|765|654|543|432|321|210|abc|bcd|cde|def|efg|fgh|ghi|jkl|lmn|mno|nop|opq|pqr|qrs|rst|stu|tuv|uvw|vwx|wxy|xyz)/i;
+        const FORBIDDEN_KEYWORDS = ['admin', 'password', '123456'];
+        const MAX_ID_LENGTH = 16;
+        const MIN_ID_LENGTH = 6;
+        const PIN_LENGTH = 6;
+        const MFA_LENGTH = 6;
+        const TRANSACTION_KEY_LENGTH = 12;
+        const PHRASE_MIN_LENGTH = 20;
+        const PHRASE_MAX_LENGTH = 40;
+        const PHRASE_PUNCTUATION = /[.,!?;]/;
+        const PHRASE_FORBIDDEN_CHARS = /[0-9]/;
+        const TEMPORAL_CODE_LENGTH = 8;
+        const ACK_MIN_LENGTH = 10;
+        const ACK_MAX_LENGTH = 50;
+
+        // =========================================================
+        // Fonctions Utilitaires et de Flux
+        // =========================================================
+        
+        function isPrime(num) {
+            if (num <= 1) return false;
+            for (let i = 2; i <= Math.sqrt(num); i++) {
+                if (num % i === 0) return false;
+            }
+            return true;
+        }
+
+        function isPalindrome(str) {
+            const reversed = str.split('').reverse().join('');
+            return str.toLowerCase() === reversed.toLowerCase();
+        }
+
+
+        function updatePolicyDisplay() {
+            // Masquer toutes les exigences
+            [reqPhase1, reqPhase2, reqPhase3, reqPhase4, reqPhase5, reqPhase6, reqPhase7, reqPhase8, reqPhase9, reqPhase10].forEach(el => el.style.display = 'none');
+
+            // Afficher uniquement les exigences de la phase actuelle
+            if (currentPhase === 1) reqPhase1.style.display = 'block';
+            else if (currentPhase === 2) reqPhase2.style.display = 'block';
+            else if (currentPhase === 3) reqPhase3.style.display = 'block';
+            else if (currentPhase === 4) reqPhase4.style.display = 'block';
+            else if (currentPhase === 5) reqPhase5.style.display = 'block';
+            else if (currentPhase === 6) reqPhase6.style.display = 'block';
+            else if (currentPhase === 7) reqPhase7.style.display = 'block';
+            else if (currentPhase === 8) reqPhase8.style.display = 'block';
+            else if (currentPhase === 9) reqPhase9.style.display = 'block';
+            else if (currentPhase === 10) reqPhase10.style.display = 'block';
+        }
+        
+        function formatErrors(errors) {
+            if (errors.length === 0) return '';
+            const listItems = errors.map(err => `<li class="text-red-700 font-medium text-xs md:text-sm">- ${err}</li>`).join('');
+            return `<div class="mt-3 text-left"><p class="font-bold mb-1 text-red-900 text-sm">Règles non respectées :</p><ul class="space-y-1">${listItems}</ul></div>`;
+        }
+
+        function shakeElement(element) {
+            element.classList.add('shake');
+            setTimeout(() => {
+                element.classList.remove('shake');
+            }, 500);
+        }
+
+        function showStatus(message, type = 'info', extraHtml = '') {
+            statusMessage.innerHTML = `<p>${message}</p>${extraHtml}`;
+            statusMessage.classList.remove('hidden', 'bg-red-100', 'text-red-800', 'bg-green-50', 'text-green-700', 'bg-gray-100', 'text-gray-700', 'border-red-400', 'border-green-300', 'border-gray-300', 'opacity-100');
+            
+            if (type === 'error') {
+                statusMessage.classList.add('bg-red-100', 'text-red-800', 'border-red-400');
+            } else if (type === 'success') {
+                statusMessage.classList.add('bg-green-50', 'text-green-700', 'border-green-300');
+            } else { // info
+                statusMessage.classList.add('bg-gray-100', 'text-gray-700', 'border-gray-300');
+            }
+            
+            statusMessage.classList.remove('hidden');
+            setTimeout(() => {
+                statusMessage.classList.add('opacity-100');
+            }, 10);
+        }
+        
+        function markSuccess(element) {
+            element.classList.add('opacity-100');
+            setTimeout(() => {
+                element.classList.remove('opacity-100');
+            }, 1500);
+        }
+        
+        const phaseElements = {
+            1: [phase1Fields, p1IdSuccess, p1PassSuccess],
+            2: [phase2Fields, p2Success],
+            3: [phase3Fields, p3Success],
+            4: [phase4Fields, p4Success],
+            5: [phase5Fields, p5Success],
+            6: [phase6Fields, p6Success],
+            7: [phase7Fields, p7SuccessCheck, p7SuccessText], 
+            8: [phase8Fields, p8SuccessAge, p8SuccessCountry], 
+            9: [phase9Fields, p9Success], 
+            10: [phase10Fields, p10Success], 
+        };
+
+        function advanceToPhase(newPhase, buttonText, phaseTitle) {
+            
+            const [oldElement, ...oldSuccessMarkers] = phaseElements[currentPhase];
+            
+            // Marquer l'ancienne phase comme réussie (seulement les marqueurs de succès qui existent)
+            oldSuccessMarkers.filter(el => el).forEach(markSuccess);
+
+            // Masquer l'ancienne phase
+            oldElement.classList.add('hidden');
+            oldElement.querySelectorAll('input').forEach(input => input.disabled = true);
+
+            // Afficher la nouvelle phase
+            currentPhase = newPhase;
+            const [newElement] = phaseElements[currentPhase];
+            
+            currentPhaseText.textContent = phaseTitle;
+            submitButton.textContent = buttonText;
+            
+            newElement.classList.remove('hidden');
+            newElement.querySelectorAll('input').forEach(input => input.disabled = false);
+
+            newElement.querySelector('input')?.focus();
+            submitButton.disabled = false;
+            
+            // Mettre à jour l'affichage des exigences
+            updatePolicyDisplay();
+            
+            // Charger le défi mathématique pour la Phase X
+            if (currentPhase === 10) {
+                 mathChallengeText.textContent = `Quel est le résultat de (${DAY_OF_MONTH} + 1) * 3 ?`;
+            }
+        }
+
+        // =========================================================
+        // Fonctions de Vérification de Stricte (Phase I-VI)
+        // =========================================================
+        
+        function checkIdStricte(id) {
+            const errors = [];
+            if (id.length < MIN_ID_LENGTH || id.length > MAX_ID_LENGTH) errors.push("[A1] Longueur (6-16 car.)");
+            if (!/^[A-Z]/.test(id)) errors.push("[A2] Majuscule de début");
+            if ((id.match(/[0-9]/g) || []).length < 2) errors.push("[A3] Deux chiffres min.");
+            if (/[^a-zA-Z0-9]/.test(id)) errors.push("[A4] Caractères spéciaux interdits");
+            if (/^\d+$/.test(id)) errors.push("[A5] Purement numérique interdit");
+            return errors;
+        }
+
+        function checkPasswordStricte(password) {
+            const errors = [];
+            const lowerPassword = password.toLowerCase();
+            
+            if (password.length < MIN_PASSWORD_LENGTH) errors.push("[1] Longueur (Min. 18)");
+            const uniqueUpper = [...new Set(password.match(/[A-Z]/g) || [])];
+            if (uniqueUpper.length < 2) errors.push("[2] Deux majuscules différentes");
+            const uniqueLower = [...new Set(password.match(/[a-z]/g) || [])];
+            if (uniqueLower.length < 2) errors.push("[3] Deux minuscules différentes");
+            const uniqueDigits = [...new Set(password.match(/[0-9]/g) || [])];
+            if (uniqueDigits.length < 3) errors.push("[4] Trois chiffres différents");
+            const specialCharsFound = password.split('').filter(char => SPECIAL_CHARS.includes(char));
+            const uniqueSpecial = [...new Set(specialCharsFound)];
+            if (uniqueSpecial.length < 2) errors.push("[5] Deux caractères spéciaux différents");
+            if (SEQUENCE_REGEX.test(lowerPassword)) errors.push("[6] Pas de séquence consécutive (ex: 123, abc)");
+            if (/(.)\1\1/.test(password)) errors.push("[7] Pas de 3 caractères identiques consécutifs");
+            if (FORBIDDEN_KEYWORDS.some(keyword => lowerPassword.includes(keyword))) errors.push("[8] Pas de mots-clés interdits");
+            
+            return errors;
+        }
+        
+        function checkPinStricte(pin) {
+            const errors = [];
+            if (pin.length !== PIN_LENGTH || !/^\d+$/.test(pin)) {
+                errors.push("[B1] Longueur stricte de 6 chiffres.");
+                return errors;
+            }
+            const digits = pin.split('').map(Number);
+            const sum = digits.reduce((a, b) => a + b, 0);
+            const uniqueCount = new Set(digits).size;
+            const isSequential = /(012|123|234|345|456|567|678|789|987|876|765|654|543|432|321|210)/.test(pin);
+            if (isSequential) errors.push("[B2] Contient une séquence numérique (3 chiffres).");
+            if (sum <= 20) errors.push("[B3] Somme des chiffres <= 20");
+            // Règle B4 ignorée pour la stricte pure
+            if (uniqueCount < 4) errors.push("[B5] Moins de 4 chiffres uniques");
+            const counts = {};
+            digits.forEach(d => counts[d] = (counts[d] || 0) + 1);
+            if (Object.values(counts).some(c => c > 2)) errors.push("[B6] Chiffre répété > 2 fois");
+            const evenCount = digits.filter(d => d % 2 === 0).length;
+            if (evenCount === 0 || evenCount === 6) errors.push("[B7] Uniquement pairs ou impairs");
+            const product = digits.reduce((a, b) => a * b, 1);
+            if (product <= 50) errors.push("[B8] Produit des chiffres <= 50");
+            return errors;
+        }
+
+        function checkMfaStricte(mfaCode) {
+            const errors = [];
+            if (mfaCode.length !== MFA_LENGTH || !/^\d+$/.test(mfaCode)) {
+                errors.push("[C1] Jeton numérique de 6 chiffres.");
+                return errors;
+            }
+            const digits = mfaCode.split('').map(Number);
+            const firstTwo = mfaCode.substring(0, 2);
+            const lastTwo = mfaCode.substring(4, 6);
+            if (firstTwo === lastTwo) errors.push("[C2] Répétition de séquence TOTP (ex: 12XX12).");
+            const isAscending = digits.every((d, i) => i === 0 || d >= digits[i - 1]);
+            const isDescending = digits.every((d, i) => i === 0 || d <= digits[i - 1]);
+            if (isAscending || isDescending) errors.push("[C3] Ordre croissant/décroissant.");
+            if (digits[0] === digits[5]) errors.push("[C4] Premier et dernier chiffres identiques.");
+            const hasGroup1 = digits.some(d => d >= 1 && d <= 3);
+            const hasGroup2 = digits.some(d => d >= 4 && d <= 6);
+            const hasGroup3 = digits.some(d => d >= 7 && d <= 9);
+            if (!hasGroup1 || !hasGroup2 || !hasGroup3) errors.push("[C5] Manque un chiffre dans un intervalle (1-3, 4-6, 7-9).");
+            const zeroCount = digits.filter(d => d === 0).length;
+            if (zeroCount > 1) errors.push("[C6] Chiffre '0' répété > 1 fois.");
+            const sumFirstHalf = digits[0] + digits[1] + digits[2];
+            const sumSecondHalf = digits[3] + digits[4] + digits[5];
+            if (sumFirstHalf === sumSecondHalf) errors.push("[C7] Somme des moitiés identiques.");
+            const evenCount = digits.filter(d => d % 2 === 0).length;
+            if (evenCount > 4 || (digits.length - evenCount) > 4) errors.push("[C8] Trop de chiffres pairs ou impairs (Max 4).");
+            return errors;
+        }
+
+        function checkPhase4Stricte(key) {
+            const errors = [];
+            const digits = key.match(/[0-9]/g) || [];
+            const keyWithoutE = key.replace(/e/gi, '');
+            if (key.length !== TRANSACTION_KEY_LENGTH) errors.push("[D1] Longueur stricte de 12 caractères.");
+            const upperCount = (key.match(/[A-Z]/g) || []).length;
+            if (upperCount < 3) errors.push("[D2] Au moins 3 majuscules.");
+            const lowerCount = (key.match(/[a-z]/g) || []).length;
+            if (lowerCount < 3) errors.push("[D3] Au moins 3 minuscules.");
+            const uniqueDigits = [...new Set(digits)];
+            if (uniqueDigits.length < 3) errors.push("[D4] Au moins 3 chiffres différents.");
+            const sumDigits = digits.map(Number).reduce((a, b) => a + b, 0);
+            if (sumDigits % 2 !== 0) errors.push("[D5] Somme des chiffres impaire.");
+            if (!/[\[\]{}\(\)]/.test(key)) errors.push("[D6] Manque un caractère spécial parmi []{}().");
+            if (key.length !== keyWithoutE.length) errors.push("[D7] Contient la lettre 'e' (interdit).");
+            if (!/^[A-Z].*\d$/.test(key)) errors.push("[D8] Doit commencer par une majuscule et finir par un chiffre.");
+            return errors;
+        }
+        
+        function checkPhase5Stricte(phrase) {
+            const errors = [];
+            const trimmedPhrase = phrase.trim();
+            const words = trimmedPhrase.split(/\s+/).filter(w => w.length > 0);
+            const lowerPhrase = trimmedPhrase.toLowerCase();
+            if (trimmedPhrase.length < PHRASE_MIN_LENGTH || trimmedPhrase.length > PHRASE_MAX_LENGTH) {
+                errors.push("[E1] Longueur (20-40 caractères)");
+            }
+            if (words.length < 4) errors.push("[E2] Au moins 4 mots.");
+            if (words.length >= 1) {
+                const firstWord = words[0].replace(PHRASE_PUNCTUATION, '').toLowerCase();
+                const lastWord = words[words.length - 1].replace(PHRASE_PUNCTUATION, '').toLowerCase();
+                if (firstWord !== lastWord) errors.push("[E3] Le premier et le dernier mot sont différents.");
+            }
+            if (!PHRASE_PUNCTUATION.test(trimmedPhrase)) errors.push("[E4] Manque ponctuation (.,!?;).");
+            if (!lowerPhrase.includes('protocole')) errors.push("[E5] Manque le mot 'protocole'.");
+            if (PHRASE_FORBIDDEN_CHARS.test(trimmedPhrase)) errors.push("[E6] Contient des chiffres.");
+            if (/\s{4,}/.test(phrase)) errors.push("[E7] Plus de 3 espaces consécutifs.");
+            const upperLetters = trimmedPhrase.match(/[A-Z]/g) || [];
+            if (upperLetters.length < 2) {
+                errors.push("[E8] Moins de deux majuscules non consécutives.");
+            } else {
+                let nonConsecutiveUpperFound = false;
+                for (let i = 0; i < trimmedPhrase.length; i++) {
+                    if (trimmedPhrase[i].match(/[A-Z]/) && (i === 0 || trimmedPhrase[i - 1].match(/[^A-Za-z]/))) {
+                        for (let j = i + 1; j < trimmedPhrase.length; j++) {
+                            if (trimmedPhrase[j].match(/[A-Z]/) && (trimmedPhrase[j - 1].match(/[^A-Za-z]/))) {
+                                nonConsecutiveUpperFound = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (nonConsecutiveUpperFound) break;
+                }
+                if (!nonConsecutiveUpperFound) errors.push("[E8] Moins de deux majuscules non consécutives.");
+            }
+            return errors;
+        }
+
+        function checkPhase6Stricte(code) {
+            const errors = [];
+            if (code.length !== TEMPORAL_CODE_LENGTH || !/^\d+$/.test(code)) {
+                errors.push("[F1] Longueur stricte de 8 chiffres.");
+                return errors;
+            }
+            const digits = code.split('').map(Number);
+            const sum = digits.reduce((a, b) => a + b, 0);
+            if (sum % 7 !== 0) errors.push("[F2] Somme non divisible par 7.");
+            const zeroCount = digits.filter(d => d === 0).length;
+            if (zeroCount < 2) errors.push("[F3] Moins de 2 zéros.");
+            if (digits[3] !== digits[4]) errors.push("[F4] Les chiffres du milieu (4e et 5e) sont différents.");
+            const uniqueCount = new Set(digits).size;
+            if (uniqueCount < 5) errors.push("[F5] Moins de 5 chiffres uniques.");
+            for (let i = 0; i <= code.length - 4; i++) {
+                const sub = code.substring(i, i + 4);
+                if (sub[0] === sub[3] && sub[1] === sub[2]) {
+                    errors.push(`[F6] Contient un bloc miroir (${sub}).`);
+                    break;
+                }
+            }
+            if (/(.)\1\1/.test(code)) errors.push("[F7] Triple répétition consécutive.");
+            const productFirstHalf = digits.slice(0, 4).reduce((a, b) => a * b, 1);
+            const productSecondHalf = digits.slice(4, 8).reduce((a, b) => a * b, 1);
+            if (productFirstHalf === productSecondHalf) errors.push("[F8] Produits des moitiés identiques.");
+            return errors;
+        }
+
+        // =========================================================
+        // Fonctions de Vérification de Stricte (Phase VII-X)
+        // =========================================================
+
+        // PHASE VII - Consentement Réglementaire
+        function checkPhase7Stricte(checked, text) {
+            const errors = [];
+            
+            // 1. La case "Termes et Conditions" doit être cochée.
+            if (!checked) errors.push("[G1] La case T&C doit être cochée.");
+            
+            // 2. L'accusé de réception doit contenir le mot 'Accepte' et avoir une longueur entre 10 et 50 caractères.
+            if (text.length < ACK_MIN_LENGTH || text.length > ACK_MAX_LENGTH) {
+                errors.push(`[G2a] Longueur de l'accusé de réception (10-50 caractères). Actuel: ${text.length}`);
+            }
+            if (!/accepte/i.test(text)) {
+                 errors.push("[G2b] Doit contenir le mot 'Accepte' (non sensible à la casse).");
+            }
+            
+            return errors;
+        }
+        
+        // PHASE VIII - Vérification Démographique (Critères maintenus dans le code mais non affichés)
+        function checkPhase8Stricte(age, country) {
+            const errors = [];
+            const numAge = parseInt(age);
+            
+            // 1. Âge : Doit être un nombre premier strictement compris entre 20 et 60.
+            if (isNaN(numAge) || numAge <= 20 || numAge >= 60 || !isPrime(numAge)) {
+                errors.push(`[H1] Âge non premier ou hors de la plage (20 < âge < 60).`);
+            }
+            
+            // 2. Pays : Le nom du pays (non sensible à la casse) doit avoir exactement 5 lettres.
+            const cleanCountry = country.replace(/[^a-zA-Z]/g, '').trim();
+            if (cleanCountry.length !== 5) {
+                errors.push(`[H2] Le nom du pays doit avoir exactement 5 lettres.`);
+            }
+            
+            return errors;
+        }
+
+        // PHASE IX - Question de Sécurité Zéro
+        function checkPhase9Stricte(answer) {
+            const errors = [];
+            const cleanAnswer = answer.replace(/\s/g, '').trim();
+            
+            // 1. Palindrome de 5 ou 7 lettres, pas de chiffres/espaces.
+            if (!/^[a-zA-Z]+$/.test(cleanAnswer)) {
+                errors.push("[I1a] Doit être un mot (pas de chiffres ou d'espaces).");
+            }
+            
+            if (cleanAnswer.length !== 5 && cleanAnswer.length !== 7) {
+                errors.push(`[I1b] Longueur incorrecte (${cleanAnswer.length}). Doit être 5 ou 7 lettres.`);
+            }
+            
+            if (cleanAnswer.length > 0 && !isPalindrome(cleanAnswer)) {
+                errors.push("[I1c] N'est pas un palindrome.");
+            }
+            
+            return errors;
+        }
+
+        // PHASE X - Confirmation de Capacité Humaine
+        function checkPhase10Stricte(answer) {
+            const errors = [];
+            const numAnswer = parseInt(answer);
+            
+            // 1. Réponse numérique correcte au calcul
+            if (isNaN(numAnswer) || numAnswer !== MATH_CHALLENGE_RESULT) {
+                errors.push(`[J1] Le résultat numérique est incorrect. La réponse attendue est ${MATH_CHALLENGE_RESULT}.`);
+            }
+            
+            return errors;
+        }
+
+        // =========================================================
+        // Logique de Connexion Multi-Factorielle
+        // =========================================================
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            submitButton.disabled = true;
+            submitButton.textContent = 'TRAITEMENT EN COURS...';
+            statusMessage.classList.add('opacity-0', 'hidden');
+
+            await new Promise(resolve => setTimeout(resolve, 800));
+
+            if (failCount >= 3) {
+                showStatus('VERROUILLAGE SYSTÈME : Accès bloqué pendant 60 minutes suite à 3 tentatives infructueuses.', 'error');
+                submitButton.textContent = 'COMPTE VERROUILLÉ';
+                submitButton.classList.remove('strict-button');
+                submitButton.classList.add('bg-gray-400');
+                return;
+            }
+
+            let success = false;
+            let errorHtml = '';
+            let validationErrors = [];
+            
+            try {
+                // Vérification de l'override Admin
+                if (currentPhase === 1) {
+                    const uniqueId = uniqueIdInput.value.trim();
+                    if (uniqueId === ADMIN_OVERRIDE_CODE) {
+                        isAdminOverrideEnabled = true;
+                        success = true; // Bypass Phase 1 validation (ID and Password)
+                        markSuccess(p1IdSuccess);
+                        markSuccess(p1PassSuccess);
+                        showStatus(`ACCÈS ADMINISTRATEUR DÉTECTÉ : Code spécial "${ADMIN_OVERRIDE_CODE}" validé. Les vérifications de stricte sont désactivées pour les phases suivantes.`, 'success');
+                    } else {
+                        // Validation normale de Phase 1
+                        const idErrors = checkIdStricte(uniqueId);
+                        const passwordErrors = checkPasswordStricte(passwordInput.value);
+                        if (idErrors.length === 0 && passwordErrors.length === 0) {
+                            success = true;
+                        } else {
+                            errorHtml = `<b>Identification Matricule :</b> ${formatErrors(idErrors)}<b>Jeton Cryptographique :</b> ${formatErrors(passwordErrors)}`;
+                            validationErrors = [...idErrors, ...passwordErrors];
+                        }
+                    }
+                } else if (isAdminOverrideEnabled) {
+                     // Toutes les phases > 1 sont bypassées si l'override est actif
+                     success = true;
+                }
+                // Validation normale pour les phases 2 à 10 (si non Admin)
+                else if (currentPhase === 2) {
+                    validationErrors = checkPinStricte(deviceIdInput.value);
+                    if (validationErrors.length === 0) success = true;
+                    else errorHtml = formatErrors(validationErrors);
+                }
+                else if (currentPhase === 3) {
+                    validationErrors = checkMfaStricte(mfaCodeInput.value);
+                    if (validationErrors.length === 0) success = true;
+                    else errorHtml = formatErrors(validationErrors);
+                }
+                else if (currentPhase === 4) {
+                    validationErrors = checkPhase4Stricte(transactionKeyInput.value);
+                    if (validationErrors.length === 0) success = true;
+                    else errorHtml = formatErrors(validationErrors);
+                }
+                else if (currentPhase === 5) {
+                    validationErrors = checkPhase5Stricte(secretPhraseInput.value);
+                    if (validationErrors.length === 0) success = true;
+                    else errorHtml = formatErrors(validationErrors);
+                }
+                else if (currentPhase === 6) {
+                    validationErrors = checkPhase6Stricte(temporalCodeInput.value);
+                    if (validationErrors.length === 0) success = true;
+                    else errorHtml = formatErrors(validationErrors);
+                }
+                else if (currentPhase === 7) {
+                    validationErrors = checkPhase7Stricte(tAndCInput.checked, acknowledgementInput.value.trim());
+                    if (validationErrors.length === 0) success = true;
+                    else errorHtml = formatErrors(validationErrors);
+                }
+                else if (currentPhase === 8) {
+                    validationErrors = checkPhase8Stricte(userAgeInput.value, userCountryInput.value.trim());
+                    if (validationErrors.length === 0) success = true;
+                    else errorHtml = formatErrors(validationErrors);
+                }
+                else if (currentPhase === 9) {
+                    validationErrors = checkPhase9Stricte(zeroSecurityAnswerInput.value.trim());
+                    if (validationErrors.length === 0) success = true;
+                    else errorHtml = formatErrors(validationErrors);
+                }
+                else if (currentPhase === 10) {
+                    validationErrors = checkPhase10Stricte(mathAnswerInput.value);
+                    if (validationErrors.length === 0) success = true;
+                    else errorHtml = formatErrors(validationErrors);
+                }
+            } catch(e) {
+                console.error("Erreur de validation:", e);
+                validationErrors = ["Erreur interne du système de validation de stricte."];
+                success = false;
+            }
+
+
+            if (success) {
+                if (currentPhase < 10) {
+                    const nextPhase = currentPhase + 1;
+                    const phaseTitles = {
+                        2: 'PHASE II : VÉRIFICATION DU CONTEXTE DISPOSITIF',
+                        3: 'PHASE III : VÉRIFICATION BI-FACTORIELLE (TOTP)',
+                        4: 'PHASE IV : VÉRIFICATION DE LA CLÉ DE TRANSACTION',
+                        5: 'PHASE V : VÉRIFICATION DE LA PHRASE SECRÈTE',
+                        6: 'PHASE VI : VÉRIFICATION FINALE DU CODE TEMPOREL',
+                        7: 'PHASE VII : CONSENTEMENT RÉGLEMENTAIRE', 
+                        8: 'PHASE VIII : VÉRIFICATION DÉMOGRAPHIQUE', 
+                        9: 'PHASE IX : QUESTION DE SÉCURITÉ DE NIVEAU ZÉRO', 
+                        10: 'PHASE X : CONFIRMATION DE CAPACITÉ HUMAINE' 
+                    };
+                    const buttonTexts = {
+                        2: 'PASSER À LA PHASE III (Jeton TOTP)',
+                        3: 'PASSER À LA PHASE IV (Clé de Transaction)',
+                        4: 'PASSER À LA PHASE V (Phrase Secrète)',
+                        5: 'PASSER À LA PHASE VI (Code Temporel)',
+                        6: 'PASSER À LA PHASE VII (Consentement Réglementaire)',
+                        7: 'PASSER À LA PHASE VIII (Vérification Démographique)',
+                        8: 'PASSER À LA PHASE IX (Question de Sécurité Zéro)',
+                        9: 'PASSER À LA PHASE X (Défi Humain)',
+                        10: 'TERMINER L\'AUTHENTIFICATION',
+                    };
+                    
+                    if (!isAdminOverrideEnabled || currentPhase === 1) {
+                         // Afficher le message normal de succès si ce n'est pas le mode admin
+                        showStatus(`Phase ${currentPhase} Validée. Passage à la Phase ${nextPhase}.`, 'success');
+                    } else {
+                        // Message pour l'admin lors des phases 2-10
+                        // Marquer le succès pour la phase actuelle
+                         const [, ...successMarkers] = phaseElements[currentPhase];
+                         successMarkers.filter(el => el).forEach(markSuccess);
+
+                         showStatus(`Mode Admin: Phase ${currentPhase} Bypasée. Passage à la Phase ${nextPhase}.`, 'success');
+                    }
+
+                    advanceToPhase(nextPhase, buttonTexts[nextPhase], phaseTitles[nextPhase]);
+
+                } else {
+                    // Succès final
+                    markSuccess(p10Success);
+                    if (isAdminOverrideEnabled) {
+                        showStatus('ACCÈS AUTORISÉ (ADMIN BYPASS). Tous les 10 protocoles sont validés. Redirection...', 'success');
+                    } else {
+                         showStatus('ACCÈS AUTORISÉ. Tous les 10 protocoles validés. Redirection vers la ressource critique...', 'success');
+                    }
+                    submitButton.textContent = 'ACCÈS VALIDÉ';
+                    submitButton.classList.remove('strict-button'); 
+                    submitButton.classList.add('bg-green-600', 'hover:bg-green-700', 'shadow-green-500/50');
+                    submitButton.disabled = true;
+                }
+            } else {
+                // Échec de la stricte
+                failCount++;
+                let phaseName = (currentPhase >= 7) ? (currentPhase === 7 ? "VII" : (currentPhase === 8 ? "VIII" : (currentPhase === 9 ? "IX" : "X"))) : (currentPhase === 1 ? "I" : (currentPhase === 2 ? "II" : (currentPhase === 3 ? "III" : (currentPhase === 4 ? "IV" : (currentPhase === 5 ? "V" : "VI")))));
+                let baseMessage = `ÉCHEC PHASE ${phaseName} : Tentative enregistrée (${failCount}/3). L'entrée NE RESPECTE PAS la stricte.`;
+                
+                showStatus(baseMessage, 'error', errorHtml);
+                shakeElement(document.getElementById(`phase-${currentPhase}-fields`)); 
+                submitButton.disabled = false;
+                submitButton.textContent = (currentPhase < 10) ? `PASSER À LA PHASE ${currentPhase + 1}...` : 'TERMINER L\'AUTHENTIFICATION';
+            }
+        });
+
+        // =========================================================
+        // Gestion des Toggles et Initialisation
+        // =========================================================
+        
+        accessIssueToggle.addEventListener('click', (e) => {
+            e.preventDefault();
+            const isExpanded = recoveryOptionsContainer.classList.toggle('expanded');
+            recoveryIcon.classList.toggle('expanded', isExpanded);
+        });
+        
+        policyToggle.addEventListener('click', (e) => {
+            e.preventDefault();
+            const isExpanded = policyOptionsContainer.classList.toggle('expanded');
+            policyIcon.classList.toggle('expanded', isExpanded);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const card = document.getElementById('login-card');
+            card.style.opacity = 0;
+            card.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+                card.style.transition = 'opacity 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94), transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+                card.style.opacity = 1;
+                card.style.transform = 'translateY(0)';
+            }, 100);
+            
+            // Masquer toutes les phases sauf la première
+            for (let i = 2; i <= 10; i++) {
+                phaseElements[i][0].classList.add('hidden');
+                phaseElements[i][0].querySelectorAll('input').forEach(input => input.disabled = true);
+            }
+            
+            // Initialiser le défi mathématique pour la Phase X au cas où l'utilisateur y arrive
+            mathChallengeText.textContent = `Quel est le résultat de (${DAY_OF_MONTH} + 1) * 3 ?`;
+
+            updatePolicyDisplay();
+        });
+
+    </script>
+</body>
+</html>
+
